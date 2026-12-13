@@ -1,58 +1,251 @@
 import React, { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { addItem } from './CartSlice';
 import './ProductList.css';
 import CartItem from './CartItem';
 
 function ProductList({ onHomeClick }) {
-  const [showCart, setShowCart] = useState(false);
-  const [addedToCart, setAddedToCart] = useState({});
-  const dispatch = useDispatch();
-  const cartItems = useSelector((state) => state.cart.items);
-  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    const [showCart, setShowCart] = useState(false);
+    const [showPlants, setShowPlants] = useState(false);
+    const [addedToCart, setAddedToCart] = useState({});
+    
+    const dispatch = useDispatch();
+    const cartItems = useSelector((state) => state.cart.items);
 
-  // احتفظ بمصفوفة plantsArray الموجودة لديك هنا كما هي دون تغيير
+    // حساب إجمالي عدد العناصر في السلة
+    const calculateTotalQuantity = () => {
+        return cartItems ? cartItems.reduce((total, item) => total + item.quantity, 0) : 0;
+    };
 
-  const handleAddToCart = (plant) => {
-    dispatch(addItem(plant));
-    setAddedToCart((prev) => ({ ...prev, [plant.name]: true }));
-  };
+    // مصفوفة النباتات مقسمة حسب الفئات
+    const plantsArray = [
+        {
+            category: "Air Purifying Plants",
+            plants: [
+                {
+                    name: "Snake Plant",
+                    image: "https://pixabay.com",
+                    description: "Produces oxygen at night, improving air quality.",
+                    cost: "$15"
+                },
+                {
+                    name: "Spider Plant",
+                    image: "https://pixabay.com",
+                    description: "Filters formaldehyde and xylene from the air.",
+                    cost: "$12"
+                },
+                {
+                    name: "Peace Lily",
+                    image: "https://pixabay.com",
+                    description: "Removes mold spores and purifies the air.",
+                    cost: "$18"
+                },
+                {
+                    name: "Boston Fern",
+                    image: "https://pixabay.com",
+                    description: "Adds humidity to the air and removes toxins.",
+                    cost: "$20"
+                },
+                {
+                    name: "Rubber Plant",
+                    image: "https://pixabay.com",
+                    description: "Easy to care for and effective at removing toxins.",
+                    cost: "$17"
+                },
+                {
+                    name: "Aloe Vera",
+                    image: "https://pixabay.com",
+                    description: "Purifies the air and has healing properties for skin.",
+                    cost: "$14"
+                }
+            ]
+        },
+        {
+            category: "Aromatic Fragrant Plants",
+            plants: [
+                {
+                    name: "Lavender",
+                    image: "https://unsplash.com",
+                    description: "Calming scent, used in aromatherapy.",
+                    cost: "$20"
+                },
+                {
+                    name: "Jasmine",
+                    image: "https://unsplash.com",
+                    description: "Sweet fragrance, promotes relaxation.",
+                    cost: "$18"
+                },
+                {
+                    name: "Rosemary",
+                    image: "https://pixabay.com",
+                    description: "Invigorating scent, often used in cooking.",
+                    cost: "$15"
+                },
+                {
+                    name: "Mint",
+                    image: "https://pixabay.com",
+                    description: "Refreshing aroma, used in teas and cooking.",
+                    cost: "$12"
+                },
+                {
+                    name: "Lemon Balm",
+                    image: "https://pixabay.com",
+                    description: "Citrusy scent, relieves stress and promotes sleep.",
+                    cost: "$14"
+                },
+                {
+                    name: "Hyacinth",
+                    image: "https://pixabay.com",
+                    description: "Beautiful flowering plant known for its fragrant scent.",
+                    cost: "$22"
+                }
+            ]
+        },
+        {
+            category: "Insect Repellent Plants",
+            plants: [
+                {
+                    name: "Oregano",
+                    image: "https://pixabay.com",
+                    description: "Contains compounds that deter certain insects.",
+                    cost: "$10"
+                },
+                {
+                    name: "Marigold",
+                    image: "https://pixabay.com",
+                    description: "Natural insect repellent, also adds color to the garden.",
+                    cost: "$8"
+                },
+                {
+                    name: "Geraniums",
+                    image: "https://pixabay.com",
+                    description: "Known for their insect-repelling properties while adding a pleasant scent.",
+                    cost: "$20"
+                },
+                {
+                    name: "Basil",
+                    image: "https://pixabay.com",
+                    description: "Repels flies and mosquitoes, also used in cooking.",
+                    cost: "$9"
+                },
+                {
+                    name: "Catnip",
+                    image: "https://pixabay.com",
+                    description: "Repels mosquitoes and attracts cats.",
+                    cost: "$13"
+                }
+            ]
+        },
+        {
+            category: "Medicinal Plants",
+            plants: [
+                {
+                    name: "Echinacea",
+                    image: "https://pixabay.com",
+                    description: "Boosts immune system, helps fight colds.",
+                    cost: "$16"
+                },
+                {
+                    name: "Peppermint",
+                    image: "https://pixabay.com",
+                    description: "Relieves digestive issues and headaches.",
+                    cost: "$13"
+                },
+                {
+                    name: "Chamomile",
+                    image: "https://pixabay.com",
+                    description: "Soothes anxiety and promotes sleep.",
+                    cost: "$15"
+                },
+                {
+                    name: "Calendula",
+                    image: "https://pixabay.com",
+                    description: "Heals wounds and soothes skin irritations.",
+                    cost: "$12"
+                }
+            ]
+        },
+        {
+            category: "Low Maintenance Plants",
+            plants: [
+                {
+                    name: "ZZ Plant",
+                    image: "https://unsplash.com",
+                    description: "Thrives in low light and requires minimal watering.",
+                    cost: "$25"
+                },
+                {
+                    name: "Pothos",
+                    image: "https://pixabay.com",
+                    description: "Tolerates neglect and can grow in various conditions.",
+                    cost: "$10"
+                },
+                {
+                    name: "Cast Iron Plant",
+                    image: "https://pixabay.com",
+                    description: "Hardy plant that tolerates low light and neglect.",
+                    cost: "$20"
+                },
+                {
+                    name: "Succulents",
+                    image: "https://pixabay.com",
+                    description: "Drought-tolerant plants with unique shapes and colors.",
+                    cost: "$18"
+                }
+            ]
+        }
+    ];
 
-  return (
-    <div>
-      <div className="navbar">
-        <a href="/" onClick={(e) => { e.preventDefault(); onHomeClick(); }}>Paradise Nursery</a>
-        <a href="#" onClick={(e) => { e.preventDefault(); setShowCart(false); }}>Plants</a>
-        <a href="#" onClick={(e) => { e.preventDefault(); setShowCart(true); }}>Cart ({totalItems})</a>
-      </div>
+    const styleObj = {
+        backgroundColor: '#4CAF50',
+        color: '#fff',
+        padding: '15px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        fontSize: '20px',
+    };
 
-      {!showCart ? (
-        <div className="product-grid">
-          {plantsArray.map((cat) => (
-            <div key={cat.category}>
-              <h2>{cat.category}</h2>
-              <div className="product-list">
-                {cat.plants.map((plant) => (
-                  <div className="product-card" key={plant.name}>
-                    <img src={plant.image} alt={plant.name} />
-                    <h3>{plant.name}</h3>
-                    <p>{plant.cost}</p>
-                    <button
-                      disabled={addedToCart[plant.name]}
-                      onClick={() => handleAddToCart(plant)}
-                    >
-                      {addedToCart[plant.name] ? 'Added to Cart' : 'Add to Cart'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <CartItem onContinueShopping={(e) => { e.preventDefault(); setShowCart(false); }} />
-      )}
-    </div>
-  );
-}
-export default ProductList;
+    const styleObjUl = {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        width: '1100px',
+    };
+
+    const styleA = {
+        color: 'white',
+        fontSize: '30px',
+        textDecoration: 'none',
+    };
+
+    const handleHomeClick = (e) => {
+        e.preventDefault();
+        onHomeClick();
+    };
+
+    const handleCartClick = (e) => {
+        e.preventDefault();
+        setShowCart(true);
+    };
+
+    const handlePlantsClick = (e) => {
+        e.preventDefault();
+        setShowPlants(true);
+        setShowCart(false);
+    };
+
+    const handleContinueShopping = (e) => {
+        e.preventDefault();
+        setShowCart(false);
+    };
+
+    // دالة إضافة النبات إلى السلة وتحديث حالة الزر
+    const handleAddToCart = (product) => {
+        dispatch(addItem(product));
+        setAddedToCart((prevState) => ({
+            ...prevState,
+            [product.name]: true,
+        }));
+    };
+
