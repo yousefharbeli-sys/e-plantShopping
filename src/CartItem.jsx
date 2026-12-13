@@ -1,124 +1,47 @@
 import React from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { removeItem, updateQuantity } from './CartSlice';
+import './CartItem.css';
 
-const CartItem = ({ item, onIncrease, onDecrease, onRemove }) => {
-  const totalPrice = (item.price * item.quantity).toFixed(2);
+const CartItem = ({ onContinueShopping }) => {
+  const cart = useSelector((state) => state.cart.items);
+  const dispatch = useDispatch();
+
+  const calculateTotalAmount = () =>
+    cart.reduce((total, item) => total + parseFloat(item.cost.substring(1)) * item.quantity, 0).toFixed(2);
+
+  const calculateTotalCost = (item) =>
+    (parseFloat(item.cost.substring(1)) * item.quantity).toFixed(2);
+
+  const handleIncrement = (item) =>
+    dispatch(updateQuantity({ name: item.name, quantity: item.quantity + 1 }));
+
+  const handleDecrement = (item) =>
+    item.quantity > 1
+      ? dispatch(updateQuantity({ name: item.name, quantity: item.quantity - 1 }))
+      : dispatch(removeItem(item.name));
 
   return (
-    <div style={styles.container}>
-      <img
-        src={item.image || 'https://placeholder.com'}
-        alt={item.name}
-        style={styles.image}
-      />
-
-      <div style={styles.details}>
-        <h4 style={styles.title}>{item.name}</h4>
-        <p style={styles.price}>Price: ${item.price.toFixed(2)}</p>
-        <p style={styles.subtotal}>Subtotal: ${totalPrice}</p>
-      </div>
-
-      <div style={styles.actions}>
-        <div style={styles.quantityControl}>
-          <button
-            onClick={() => onDecrease(item.id)}
-            style={styles.btn}
-            aria-label="Decrease quantity"
-          >
-            -
-          </button>
-          <span style={styles.quantity}>{item.quantity}</span>
-          <button
-            onClick={() => onIncrease(item.id)}
-            style={styles.btn}
-            aria-label="Increase quantity"
-          >
-            +
-          </button>
+    <div className="cart-container">
+      <h2>Total Cart Amount: ${calculateTotalAmount()}</h2>
+      {cart.map((item) => (
+        <div className="cart-item" key={item.name}>
+          <img src={item.image} alt={item.name} />
+          <div>
+            <h3>{item.name}</h3>
+            <p>{item.cost}</p>
+            <button onClick={() => handleDecrement(item)}>-</button>
+            <span>{item.quantity}</span>
+            <button onClick={() => handleIncrement(item)}>+</button>
+            <p>Total: ${calculateTotalCost(item)}</p>
+            <button onClick={() => dispatch(removeItem(item.name))}>Delete</button>
+          </div>
         </div>
-
-        <button
-          onClick={() => onRemove(item.id)}
-          style={styles.removeBtn}
-        >
-          Remove
-        </button>
-      </div>
+      ))}
+      <button onClick={onContinueShopping}>Continue Shopping</button>
+      <button onClick={() => alert('Coming Soon')}>Checkout</button>
     </div>
   );
-};
-
-const styles = {
-  container: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '15px',
-    marginBottom: '10px',
-    border: '1px solid #e0e0e0',
-    borderRadius: '8px',
-    backgroundColor: '#fff',
-  },
-  image: {
-    width: '80px',
-    height: '80px',
-    objectFit: 'cover',
-    borderRadius: '6px',
-    marginRight: '15px',
-  },
-  details: {
-    flex: 1,
-  },
-  title: {
-    margin: '0 0 5px 0',
-    fontSize: '16px',
-    color: '#333',
-  },
-  price: {
-    margin: '0 0 5px 0',
-    fontSize: '14px',
-    color: '#666',
-  },
-  subtotal: {
-    margin: 0,
-    fontSize: '14px',
-    fontWeight: 'bold',
-    color: '#2c3e50',
-  },
-  actions: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-    gap: '10px',
-  },
-  quantityControl: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-  },
-  btn: {
-    width: '28px',
-    height: '28px',
-    border: '1px solid #ccc',
-    borderRadius: '4px',
-    backgroundColor: '#f8f9fa',
-    cursor: 'pointer',
-    fontWeight: 'bold',
-  },
-  quantity: {
-    fontSize: '15px',
-    fontWeight: 'bold',
-    minWidth: '20px',
-    textAlign: 'center',
-  },
-  removeBtn: {
-    padding: '5px 10px',
-    border: 'none',
-    borderRadius: '4px',
-    backgroundColor: '#ff4d4f',
-    color: '#fff',
-    cursor: 'pointer',
-    fontSize: '13px',
-  },
 };
 
 export default CartItem;
