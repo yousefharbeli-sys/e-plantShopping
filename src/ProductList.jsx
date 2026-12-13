@@ -248,20 +248,18 @@ function ProductList({ onHomeClick }) {
             [product.name]: true,
         }));
     };
-    const handleAddToCart = (product) => {
-        dispatch(addItem(product));
-        setAddedToCart((prevState) => ({
-            ...prevState,
-            [product.name]: true,
-        }));
-    };
-    const handleAddToCart = (product) => {
-        ...
-    };
-
+  
     return (
         <div>
-            ...
+            <div style={styleObj}>
+                <a href="#" onClick={handleHomeClick} style={styleA}>Paradise Nursery</a>
+                <div style={styleObjUl}>
+                    <a href="#" onClick={handlePlantsClick} style={styleA}>Plants</a>
+                    <a href="#" onClick={handleCartClick} style={styleA}>
+                        Cart ({calculateTotalQuantity()})
+                    </a>
+                </div>
+            </div>
         </div>
     );
 }
