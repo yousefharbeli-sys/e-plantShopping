@@ -247,18 +247,45 @@ function ProductList({ onHomeClick }) {
             [product.name]: true,
         }));
     };
-    
+    const isInCart = (name) => cartItems.some((item) => item.name === name);
+
     return (
         <div>
             <div style={styleObj}>
                 <a href="#" onClick={handleHomeClick} style={styleA}>Paradise Nursery</a>
                 <div style={styleObjUl}>
                     <a href="#" onClick={handlePlantsClick} style={styleA}>Plants</a>
-                    <a href="#" onClick={handleCartClick} style={styleA}>
-                        Cart ({calculateTotalQuantity()})
-                    </a>
+                    <a href="#" onClick={handleCartClick} style={styleA}>Cart ({calculateTotalQuantity()})</a>
                 </div>
             </div>
+
+            {!showCart ? (
+                <div className="product-grid">
+                    {plantsArray.map((cat, i) => (
+                        <div key={i}>
+                            <h1 className="plant_heading">{cat.category}</h1>
+                            <div className="product-list">
+                                {cat.plants.map((plant, j) => {
+                                    const added = addedToCart[plant.name] && isInCart(plant.name);
+                                    return (
+                                        <div className="product-card" key={j}>
+                                            <img className="product-image" src={plant.image} alt={plant.name} />
+                                            <div className="product-title">{plant.name}</div>
+                                            <div className="product-description">{plant.description}</div>
+                                            <div className="product-cost">{plant.cost}</div>
+                                            <button className={`product-button ${added ? 'added-to-cart' : ''}`} disabled={added} onClick={() => handleAddToCart(plant)}>
+                                                {added ? 'Added to Cart' : 'Add to Cart'}
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <CartItem onContinueShopping={handleContinueShopping} />
+            )}
         </div>
     );
 }
