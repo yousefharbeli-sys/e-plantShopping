@@ -240,7 +240,6 @@ function ProductList({ onHomeClick }) {
         setShowCart(false);
     };
 
-    // دالة إضافة النبات إلى السلة وتحديث حالة الزر
     const handleAddToCart = (product) => {
         dispatch(addItem(product));
         setAddedToCart((prevState) => ({
@@ -248,7 +247,7 @@ function ProductList({ onHomeClick }) {
             [product.name]: true,
         }));
     };
-  
+    
     return (
         <div>
             <div style={styleObj}>
