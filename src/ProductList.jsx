@@ -248,4 +248,22 @@ function ProductList({ onHomeClick }) {
             [product.name]: true,
         }));
     };
+    const handleAddToCart = (product) => {
+        dispatch(addItem(product));
+        setAddedToCart((prevState) => ({
+            ...prevState,
+            [product.name]: true,
+        }));
+    };
+    const handleAddToCart = (product) => {
+        ...
+    };
 
+    return (
+        <div>
+            ...
+        </div>
+    );
+}
+
+export default ProductList;
